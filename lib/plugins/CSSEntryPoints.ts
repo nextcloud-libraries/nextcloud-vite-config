@@ -85,7 +85,7 @@ export function CSSEntryPointsPlugin(options?: CSSEntryPointsPluginOptions) {
 
 						const importedChunk = bundle[importedName]
 						// Skip non chunks, and external modules which are not part of the bundle
-						if (importedChunk?.type !== 'chunk') {
+						if (!importedChunk || importedChunk.type !== 'chunk') {
 							continue
 						}
 						// First add the css modules imported by imports
