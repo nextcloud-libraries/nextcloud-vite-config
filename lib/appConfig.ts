@@ -253,7 +253,8 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 							comments: !(options.minify ?? env.mode === 'production'),
 							strictExecutionOrder: true,
 							codeSplitting: options.codeSplitting ?? (Object.keys(entries).length === 1
-								? false // no code splitting for single entry point by default
+								// No shared groups for a single entry point, but dynamic imports keep their own chunks: false would inline them
+								? true
 								: {
 										// No `maxSize` here because of rolldown bug: https://github.com/rolldown/rolldown/issues/10718
 										// `maxSize` chunking is applied before tree shaking -> adds unnecessary chunks and increases the size of the final build
