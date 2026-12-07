@@ -13,6 +13,7 @@ import { replacePlugin } from 'rolldown/plugins'
 import { corejsPlugin } from 'rollup-plugin-corejs'
 import { mergeConfig } from 'vite'
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
+import { setNodeEnvFromMode } from './utils/nodeEnv.js'
 
 export type NodePolyfillsOptions = Parameters<typeof nodePolyfills>[0]
 
@@ -77,6 +78,8 @@ export interface BaseOptions {
  */
 export function createBaseConfig(options: BaseOptions = {}): UserConfigFn {
 	return async (env) => {
+		setNodeEnvFromMode(env)
+
 		// get current build mode which is not necessary the same as the current `process.env`
 		const { mode } = env
 		const isDev = mode === 'development'
