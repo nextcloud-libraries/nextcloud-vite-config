@@ -22,19 +22,29 @@ For this please track the upstream issue:
 
 ### 🚀 Enhancements
 * feat(lib): allow to override DTS plugin options [\#947](https://github.com/nextcloud-libraries/nextcloud-vite-config/pull/947) \([susnux](https://github.com/susnux)\)
+* feat(lib): add preserveModules option [\#1086](https://github.com/nextcloud-libraries/nextcloud-vite-config/pull/1086) \([skjnldsv](https://github.com/skjnldsv)\)
+* feat: allow to tell the Vue compiler about custom elements [\#1087](https://github.com/nextcloud-libraries/nextcloud-vite-config/pull/1087) \([skjnldsv](https://github.com/skjnldsv)\)
 
 ### 🐛 Fixed bugs
 * fix: improve chunking behavior when using the app config [\#1003](https://github.com/nextcloud-libraries/nextcloud-vite-config/pull/1003) \([susnux](https://github.com/susnux)\)
+* fix(appconfig): use hash to identify chunks [\#1004](https://github.com/nextcloud-libraries/nextcloud-vite-config/pull/1004) \([susnux](https://github.com/susnux)\)
+* fix(css-entry-points): skip external imports [\#1126](https://github.com/nextcloud-libraries/nextcloud-vite-config/pull/1126) \([skjnldsv](https://github.com/skjnldsv)\)
 
 ### Other changes
-* The configuration officially supports the upcoming LTS Node 26
-* Vite 8.1+ is now a peer dependency
+* The configuration officially supports the upcoming LTS Node 26.
+  * Minimum Node version is v24.11
+* Vite 8.4+ is now a peer dependency
 * `vite-plugin-dts` has been replaced with `rolldown-plugin-dts`
 * Updated dependencies:
-  * Bump `magic-string` to 1.2.0
+  * Bump `browserslist` to 4.28.8
+  * Bump `magic-string` to 1.4.5
+  * Bump `pbkdf2` to 3.1.7
+  * Bump `qs` to 6.17.1
+  * Bump `rolldown-plugin-dts` to 0.30.0
+  * Bump `rollup-plugin-node-externals` to 9.0.3
+  * Bump `source-map-js` to 1.2.2
   * Bump `spdx-expression-parse` to 5.0.0
-  * Bump `vite-plugin-css-injected-by-js` to 5.0.2
-  * Bump `rolldown-plugin-dts` to 0.28.2
+  * Bump `vite-plugin-css-injected-by-js` to 5.0.3
 
 ## [v2.5.3](https://github.com/nextcloud-libraries/nextcloud-vite-config/compare/v2.5.2...v2.5.3) (2026-06-30)
 ### 🐛 Fixed bugs
