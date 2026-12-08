@@ -26,7 +26,6 @@ For this please track the upstream issue:
   // eslint-disable-next-line perfectionist/sort-imports
   import 'reflect-metadata'
   ```
-  See https://github.com/nextcloud/end_to_end_encryption/issues/2113 for an app that was affected by this.
 
 ### 🚀 Enhancements
 * feat(lib): allow to override DTS plugin options [\#947](https://github.com/nextcloud-libraries/nextcloud-vite-config/pull/947) \([susnux](https://github.com/susnux)\)
