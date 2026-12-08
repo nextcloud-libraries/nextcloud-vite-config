@@ -116,7 +116,7 @@ export function REUSELicensesPlugin(opts: REUSELicensesPluginOptions = {}): Plug
 		let license = data.license ?? (
 			Array.isArray(data.licenses)
 				? data.licenses.map((entry) => typeof entry === 'object' ? (entry.type ?? entry) : entry).join(' OR ')
-				: String(data.licenses)
+				: typeof data.licenses === 'string' ? data.licenses : ''
 		)
 		license = license.trim()
 		license = license.includes(' ') && !license.startsWith('(') ? `(${license})` : license
@@ -168,8 +168,8 @@ export function REUSELicensesPlugin(opts: REUSELicensesPluginOptions = {}): Plug
 
 		let packageInfo = JSON.parse((await readFile(packageJson)).toString())
 		// "private" is set in internal package.json which should not be resolved but the parent package.json
-		// Same if no name is set in package.json
-		if (packageInfo.private === true || !packageInfo.name) {
+		// Same if no name or no license is set in package.json
+		if (packageInfo.private === true || !packageInfo.name || (!packageInfo.license && !packageInfo.licenses)) {
 			packageInfo = await findPackage(dirname(dir)) ?? packageInfo
 		}
 		packageCache.set(dir, neededFields(packageInfo, dir))

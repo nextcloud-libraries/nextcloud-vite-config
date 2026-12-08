@@ -1,0 +1,13 @@
+{
+	"name": "test-reuse-nested-license",
+	"version": "1.0.0",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"build": "vite build"
+	},
+	"dependencies": {
+		"nested-license-pkg": "file:./nested-license-pkg"
+	}
+}
