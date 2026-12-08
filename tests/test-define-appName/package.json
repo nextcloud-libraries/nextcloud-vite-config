@@ -2,6 +2,7 @@
 	"name": "test-define-app-name",
 	"version": "1.0.0",
 	"private": true,
+	"license": "MIT",
 	"type": "module",
 	"scripts": {
 		"build": "vite build"
