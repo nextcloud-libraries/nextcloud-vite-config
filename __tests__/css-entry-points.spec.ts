@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import type { OutputAsset, RollupOutput } from 'rollup'
+import type { OutputAsset, OutputChunk, RollupOutput } from 'rollup'
 
 import { resolve } from 'path'
 import { build } from 'vite'
@@ -42,5 +42,34 @@ describe('CSS entry point plugin', () => {
 		// Has correct second entry
 		const secondCSS = output.find(({ fileName }) => fileName === 'assets/second.css') as OutputAsset
 		expect(secondCSS.source).toMatch(/@import '\.\/[^.]+\.chunk\.css'/)
+	})
+
+	it('skips external imports', async () => {
+		const { output } = await build({
+			configFile: false,
+			root,
+			appType: 'custom',
+			plugins: [CSSEntryPointsPlugin()],
+			build: {
+				cssCodeSplit: true,
+				rollupOptions: {
+					// e.g. provided by an import map
+					external: ['external-module'],
+					input: {
+						external: resolve(root, './external.js'),
+					},
+					output: {
+						assetFileNames: 'assets/[name].[ext]',
+						chunkFileNames: 'chunks/[name].js',
+						entryFileNames: '[name].js',
+					},
+				},
+			},
+		}) as RollupOutput
+
+		const js = output.find(({ fileName }) => fileName === 'external.js') as OutputChunk
+		expect(js.code).toMatch(/from\s*["']external-module["']/)
+		const css = output.find(({ fileName }) => fileName === 'assets/external.css') as OutputAsset
+		expect(css.source).toMatch(/@import '\.\/[^.]+\.chunk\.css'/)
 	})
 })
