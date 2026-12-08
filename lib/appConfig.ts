@@ -261,9 +261,8 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 									// Only modules used by all entry points go into the `shared` chunk, so that
 									// light entry points (e.g. settings sections) do not load the code of all other entries.
 									// At least 2, so that for a single entry point modules of dynamic imports stay in their own chunks.
-									{ name: 'shared', minShareCount: Math.max(2, Object.keys(entries).length), minSize: 70_000 },
-									{ name: 'common', entriesAware: true, entriesAwareMergeThreshold: 90_000, minSize: 70_000 },
-									{ name: 'remain' },
+									{ name: 'shared', minShareCount: Math.max(2, Object.keys(entries).length) },
+									{ name: 'common', entriesAware: true },
 								],
 							},
 						},
