@@ -252,18 +252,16 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 							},
 							comments: !(options.minify ?? env.mode === 'production'),
 							strictExecutionOrder: true,
-							codeSplitting: options.codeSplitting ?? (Object.keys(entries).length === 1
-								// No shared groups for a single entry point, but dynamic imports keep their own chunks: false would inline them
-								? true
-								: {
-										// No `maxSize` here because of rolldown bug: https://github.com/rolldown/rolldown/issues/10718
-										// `maxSize` chunking is applied before tree shaking -> adds unnecessary chunks and increases the size of the final build
-										groups: [
-											{ name: 'shared', minShareCount: 2, minSize: 70_000 },
-											{ name: 'common', entriesAware: true, entriesAwareMergeThreshold: 90_000, minSize: 70_000 },
-											{ name: 'remain' },
-										],
-									}),
+							// Grouped for one entry point too: `false` would inline its dynamic imports
+							codeSplitting: options.codeSplitting ?? {
+								// No `maxSize` here because of rolldown bug: https://github.com/rolldown/rolldown/issues/10718
+								// `maxSize` chunking is applied before tree shaking -> adds unnecessary chunks and increases the size of the final build
+								groups: [
+									{ name: 'shared', minShareCount: 2, minSize: 70_000 },
+									{ name: 'common', entriesAware: true, entriesAwareMergeThreshold: 90_000, minSize: 70_000 },
+									{ name: 'remain' },
+								],
+							},
 						},
 					},
 				},
