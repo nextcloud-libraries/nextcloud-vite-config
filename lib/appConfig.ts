@@ -79,7 +79,8 @@ export interface AppOptions extends Omit<BaseOptions, 'inlineCSS'> {
 
 	/**
 	 * Override the default code splitting configuration for the app build.
-	 * By default, code splitting is configured to create separate chunks for common dependencies and vendor libraries.
+	 * By default, code splitting is configured to create a `shared` chunk only for modules used by all entry points
+	 * and to split everything else into chunks per group of entry points using them.
 	 * You can provide your own configuration to customize how the code is split into chunks.
 	 *
 	 * @see https://rolldown.rs/reference/OutputOptions.codeSplitting
@@ -257,7 +258,10 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 								// No `maxSize` here because of rolldown bug: https://github.com/rolldown/rolldown/issues/10718
 								// `maxSize` chunking is applied before tree shaking -> adds unnecessary chunks and increases the size of the final build
 								groups: [
-									{ name: 'shared', minShareCount: 2, minSize: 70_000 },
+									// Only modules used by all entry points go into the `shared` chunk, so that
+									// light entry points (e.g. settings sections) do not load the code of all other entries.
+									// At least 2, so that for a single entry point modules of dynamic imports stay in their own chunks.
+									{ name: 'shared', minShareCount: Math.max(2, Object.keys(entries).length), minSize: 70_000 },
 									{ name: 'common', entriesAware: true, entriesAwareMergeThreshold: 90_000, minSize: 70_000 },
 									{ name: 'remain' },
 								],
