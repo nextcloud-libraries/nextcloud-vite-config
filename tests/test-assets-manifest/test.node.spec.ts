@@ -86,6 +86,12 @@ describe('assets manifest', () => {
 		expect(settingsCss).toContain('#040506')
 	})
 
+	test('has REUSE license information', () => {
+		const license = readFileSync(resolve(outDir, 'js/assets-manifest.json.license'), 'utf-8')
+		expect(license).toContain('SPDX-License-Identifier: CC0-1.0')
+		expect(license).toContain('SPDX-FileCopyrightText: test-assets-manifest developers')
+	})
+
 	test('the raw Vite manifest is removed', () => {
 		expect(existsSync(resolve(outDir, '.vite'))).toBe(false)
 	})

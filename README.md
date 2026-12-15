@@ -124,6 +124,7 @@ its statically imported chunks (`imports`) and its stylesheets (`css`).
 All paths are relative to the output directory, which is the app root.
 The Nextcloud server reads it from there to preload the imports and to load the styles of an entry point.
 The location can be changed with the `fileName` option, e.g. `assetsManifest: { fileName: 'assets-manifest.json' }`.
+With `extractLicenseInformation` enabled (the default for production builds) a `js/assets-manifest.json.license` file with REUSE information is written next to it.
 
 ```js
 export default createAppConfig({

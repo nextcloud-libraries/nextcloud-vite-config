@@ -180,6 +180,7 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 			if (options.assetsManifest) {
 				plugins.push(AssetsManifestPlugin({
 					fileName: 'js/assets-manifest.json',
+					licenseFile: options.extractLicenseInformation !== false && env.mode !== 'development',
 					...(typeof options.assetsManifest === 'object' ? options.assetsManifest : {}),
 				}))
 			}
