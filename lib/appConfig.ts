@@ -80,10 +80,10 @@ export interface AppOptions extends Omit<BaseOptions, 'inlineCSS'> {
 	extractLicenseInformation?: REUSELicensesPluginOptions | false
 
 	/**
-	 * Emit an assets manifest (`assets-manifest.json` in the output directory).
+	 * Emit an assets manifest (by default `js/assets-manifest.json`, where the Nextcloud server looks for it).
 	 * It lists for every JavaScript entry point and chunk its output file, its statically imported chunks and its stylesheets,
 	 * so the Nextcloud server can preload the imports and load the styles of an entry point without probing the filesystem.
-	 * Paths in the manifest are relative to the output directory.
+	 * Paths in the manifest are relative to the output directory (the app root).
 	 *
 	 * @default false
 	 */
@@ -178,9 +178,10 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 			}
 
 			if (options.assetsManifest) {
-				plugins.push(AssetsManifestPlugin(typeof options.assetsManifest === 'object'
-					? options.assetsManifest
-					: {}))
+				plugins.push(AssetsManifestPlugin({
+					fileName: 'js/assets-manifest.json',
+					...(typeof options.assetsManifest === 'object' ? options.assetsManifest : {}),
+				}))
 			}
 
 			// defaults to true so only not adding if explicitly set to false

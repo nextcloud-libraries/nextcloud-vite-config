@@ -15,7 +15,7 @@ type AssetsManifest = Record<string, { file: string, isEntry?: boolean, imports?
  * @param outDir The build output directory
  */
 function readManifest(outDir: string): AssetsManifest {
-	return JSON.parse(readFileSync(resolve(outDir, 'assets-manifest.json'), 'utf-8'))
+	return JSON.parse(readFileSync(resolve(outDir, 'js/assets-manifest.json'), 'utf-8'))
 }
 
 /**

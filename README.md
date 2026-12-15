@@ -117,12 +117,13 @@ So for libraries the CSS will still be extracted by Vite, but the extracted CSS 
 This way the library user can decide how to handle the imported CSS without relying on a DOM environment.
 
 #### Assets manifest
-With the `assetsManifest` option of the app config an `assets-manifest.json` is emitted to the output directory.
+With the `assetsManifest` option of the app config a `js/assets-manifest.json` is emitted.
 It is a slimmed down [Vite build manifest](https://vite.dev/guide/backend-integration.html):
 it only contains the JavaScript entry points and chunks, each with its output `file`, `isEntry`,
 its statically imported chunks (`imports`) and its stylesheets (`css`).
-All paths are relative to the output directory.
-The Nextcloud server can use it to preload the imports and to load the styles of an entry point.
+All paths are relative to the output directory, which is the app root.
+The Nextcloud server reads it from there to preload the imports and to load the styles of an entry point.
+The location can be changed with the `fileName` option, e.g. `assetsManifest: { fileName: 'assets-manifest.json' }`.
 
 ```js
 export default createAppConfig({
