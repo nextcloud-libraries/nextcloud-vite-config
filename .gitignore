@@ -12,3 +12,4 @@ coverage/
 node_modules/
 nextcloud-vite-config*.tgz
 tests/package-lock.json
+assets-manifest.json

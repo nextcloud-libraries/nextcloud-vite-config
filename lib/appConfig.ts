@@ -6,6 +6,7 @@
 import type { OutputOptions } from 'rolldown'
 import type { Plugin, UserConfig, UserConfigFn } from 'vite'
 import type { BaseOptions, NodePolyfillsOptions } from './baseConfig.js'
+import type { AssetsManifestPluginOptions } from './plugins/AssetsManifest.js'
 import type { EmptyJSDirPluginOptions } from './plugins/EmptyJSDir.js'
 import type { REUSELicensesPluginOptions } from './plugins/REUSELicensesPlugin.js'
 
@@ -16,6 +17,7 @@ import { replacePlugin } from 'rolldown/plugins'
 import { mergeConfig } from 'vite'
 import injectCSSPlugin from 'vite-plugin-css-injected-by-js'
 import { createBaseConfig } from './baseConfig.js'
+import { AssetsManifestPlugin } from './plugins/AssetsManifest.js'
 import { CSSEntryPointsPlugin } from './plugins/CSSEntryPoints.js'
 import EmptyJSDirPlugin from './plugins/EmptyJSDir.js'
 import { REUSELicensesPlugin } from './plugins/REUSELicensesPlugin.js'
@@ -76,6 +78,16 @@ export interface AppOptions extends Omit<BaseOptions, 'inlineCSS'> {
 	 * @default {}
 	 */
 	extractLicenseInformation?: REUSELicensesPluginOptions | false
+
+	/**
+	 * Emit an assets manifest (`assets-manifest.json` in the output directory).
+	 * It lists for every JavaScript entry point and chunk its output file, its statically imported chunks and its stylesheets,
+	 * so the Nextcloud server can preload the imports and load the styles of an entry point without probing the filesystem.
+	 * Paths in the manifest are relative to the output directory.
+	 *
+	 * @default false
+	 */
+	assetsManifest?: boolean | AssetsManifestPluginOptions
 
 	/**
 	 * Override the default code splitting configuration for the app build.
@@ -162,6 +174,12 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 			if (options.extractLicenseInformation !== false && env.mode !== 'development') {
 				plugins.push(REUSELicensesPlugin(typeof options.extractLicenseInformation === 'object'
 					? options.extractLicenseInformation
+					: {}))
+			}
+
+			if (options.assetsManifest) {
+				plugins.push(AssetsManifestPlugin(typeof options.assetsManifest === 'object'
+					? options.assetsManifest
 					: {}))
 			}
 
