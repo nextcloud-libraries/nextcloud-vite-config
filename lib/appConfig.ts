@@ -165,9 +165,10 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 			}
 
 			if (options.assetsManifest) {
-				plugins.push(AssetsManifestPlugin(typeof options.assetsManifest === 'object'
-					? options.assetsManifest
-					: {}))
+				plugins.push(AssetsManifestPlugin({
+					fileName: 'js/assets-manifest.json',
+					...(typeof options.assetsManifest === 'object' ? options.assetsManifest : {}),
+				}))
 			}
 
 			// defaults to true so only not adding if explicitly set to false
