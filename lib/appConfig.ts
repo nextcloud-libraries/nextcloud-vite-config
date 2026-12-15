@@ -5,6 +5,7 @@
 
 import type { Plugin, UserConfig, UserConfigFn } from 'vite'
 import type { BaseOptions, NodePolyfillsOptions } from './baseConfig.js'
+import type { AssetsManifestPluginOptions } from './plugins/AssetsManifest.js'
 import type { EmptyJSDirPluginOptions } from './plugins/EmptyJSDir.js'
 import type { REUSELicensesPluginOptions } from './plugins/REUSELicensesPlugin.js'
 
@@ -16,6 +17,7 @@ import { mergeConfig } from 'vite'
 import * as vite from 'vite'
 import injectCSSPlugin from 'vite-plugin-css-injected-by-js'
 import { createBaseConfig } from './baseConfig.js'
+import { AssetsManifestPlugin } from './plugins/AssetsManifest.js'
 import { CSSEntryPointsPlugin } from './plugins/CSSEntryPoints.js'
 import EmptyJSDirPlugin from './plugins/EmptyJSDir.js'
 import { REUSELicensesPlugin } from './plugins/REUSELicensesPlugin.js'
@@ -159,6 +161,12 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 			if (options.extractLicenseInformation !== false && env.mode !== 'development') {
 				plugins.push(REUSELicensesPlugin(typeof options.extractLicenseInformation === 'object'
 					? options.extractLicenseInformation
+					: {}))
+			}
+
+			if (options.assetsManifest) {
+				plugins.push(AssetsManifestPlugin(typeof options.assetsManifest === 'object'
+					? options.assetsManifest
 					: {}))
 			}
 
