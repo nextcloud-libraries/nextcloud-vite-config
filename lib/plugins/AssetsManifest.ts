@@ -5,7 +5,7 @@
 
 import type { Manifest, ManifestChunk, Plugin } from 'vite'
 
-import { mkdir, rm, rmdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 
 export interface AssetsManifestPluginOptions {
@@ -15,6 +15,13 @@ export interface AssetsManifestPluginOptions {
 	 * @default 'assets-manifest.json'
 	 */
 	fileName?: string
+
+	/**
+	 * Write a REUSE `.license` file next to the assets manifest
+	 *
+	 * @default false
+	 */
+	licenseFile?: boolean
 }
 
 /**
@@ -41,6 +48,7 @@ export function AssetsManifestPlugin(options: AssetsManifestPluginOptions = {}):
 	let rawManifestName = '.vite/manifest.json'
 	let keepRawManifest = false
 	let outDir = ''
+	let root = ''
 
 	return {
 		name: 'nextcloud-assets-manifest',
@@ -59,12 +67,18 @@ export function AssetsManifestPlugin(options: AssetsManifestPluginOptions = {}):
 		},
 
 		configResolved(config) {
+			root = config.root
 			outDir = resolve(config.root, config.build.outDir)
 		},
 
 		async writeBundle(_, bundle) {
+			const assetsManifestPath = resolve(outDir, fileName)
 			const rawManifest = bundle[rawManifestName]
 			if (rawManifest?.type !== 'asset') {
+				this.warn(`Vite manifest "${rawManifestName}" not found in the bundle, no assets manifest is emitted`)
+				// a manifest of a previous build would reference chunks that no longer exist
+				await rm(assetsManifestPath, { force: true })
+				await rm(`${assetsManifestPath}.license`, { force: true })
 				return
 			}
 
@@ -78,9 +92,11 @@ export function AssetsManifestPlugin(options: AssetsManifestPluginOptions = {}):
 					.filter((field) => record[field] !== undefined)
 					.map((field) => [field, record[field]])) as AssetsManifestRecord
 			}
-			const assetsManifestPath = resolve(outDir, fileName)
 			await mkdir(dirname(assetsManifestPath), { recursive: true })
 			await writeFile(assetsManifestPath, JSON.stringify(assetsManifest, null, '\t') + '\n')
+			if (options.licenseFile) {
+				await writeFile(`${assetsManifestPath}.license`, await licenseText(root))
+			}
 
 			if (!keepRawManifest) {
 				const rawManifestPath = resolve(outDir, rawManifestName)
@@ -90,4 +106,23 @@ export function AssetsManifestPlugin(options: AssetsManifestPluginOptions = {}):
 			}
 		},
 	}
+}
+
+/**
+ * REUSE license information of the assets manifest.
+ * It only lists generated file names, so it is licensed as CC0-1.0 with the package authors as copyright holders.
+ *
+ * @param root The project root containing the `package.json`
+ */
+async function licenseText(root: string): Promise<string> {
+	let pkg: { name?: string, author?: string | { name: string, email?: string } } = {}
+	try {
+		pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf-8'))
+	} catch {
+		// no package.json
+	}
+	const author = typeof pkg.author === 'object'
+		? pkg.author.name + (pkg.author.email ? ` <${pkg.author.email}>` : '')
+		: pkg.author ?? `${pkg.name ?? 'Nextcloud app'} developers`
+	return `SPDX-License-Identifier: CC0-1.0\nSPDX-FileCopyrightText: ${author}\n`
 }
