@@ -5,6 +5,9 @@
 
 import './shared.css'
 
+/**
+ * @param {string} name The name to append
+ */
 export function shared(name) {
 	document.querySelector('#content')?.append(name)
 }
