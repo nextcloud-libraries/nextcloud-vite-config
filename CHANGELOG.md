@@ -19,6 +19,13 @@ For this please track the upstream issue:
 * This configuration version is now compatible with apps targeting Vue 3 and Vue 2.
   For Vue 2 you will have to adjust your dependencies a bit, [more information can be found in the README](./README.md#use-with-vue-2).
 * Node 22.18+ is the now the minimum supported Node version
+* App builds now enable [`strictExecutionOrder`](https://rolldown.rs/reference/OutputOptions.strictExecutionOrder), so modules are evaluated in import order instead of relying on chunk load order.
+  Polyfills (e.g. `reflect-metadata`, required by `tsyringe`) must therefore be the **first import of every entry point**.
+  With the Nextcloud ESLint config this needs an `eslint-disable perfectionist/sort-imports` comment, because that rule moves side-effect imports to the end:
+  ```js
+  // eslint-disable-next-line perfectionist/sort-imports
+  import 'reflect-metadata'
+  ```
 
 ### 🚀 Enhancements
 * feat(lib): allow to override DTS plugin options [\#947](https://github.com/nextcloud-libraries/nextcloud-vite-config/pull/947) \([susnux](https://github.com/susnux)\)
