@@ -5,6 +5,7 @@
 
 import type { Plugin, UserConfig, UserConfigFn } from 'vite'
 import type { BaseOptions, NodePolyfillsOptions } from './baseConfig.js'
+import type { AssetsManifestPluginOptions } from './plugins/AssetsManifest.js'
 import type { EmptyJSDirPluginOptions } from './plugins/EmptyJSDir.js'
 import type { REUSELicensesPluginOptions } from './plugins/REUSELicensesPlugin.js'
 
@@ -16,6 +17,7 @@ import { mergeConfig } from 'vite'
 import * as vite from 'vite'
 import injectCSSPlugin from 'vite-plugin-css-injected-by-js'
 import { createBaseConfig } from './baseConfig.js'
+import { AssetsManifestPlugin } from './plugins/AssetsManifest.js'
 import { CSSEntryPointsPlugin } from './plugins/CSSEntryPoints.js'
 import EmptyJSDirPlugin from './plugins/EmptyJSDir.js'
 import { REUSELicensesPlugin } from './plugins/REUSELicensesPlugin.js'
@@ -83,6 +85,16 @@ export interface AppOptions extends Omit<BaseOptions, 'inlineCSS'> {
 	 * @default {}
 	 */
 	extractLicenseInformation?: REUSELicensesPluginOptions | false
+
+	/**
+	 * Emit an assets manifest (by default `js/assets-manifest.json`, where the Nextcloud server looks for it).
+	 * It lists for every JavaScript entry point and chunk its output file, its statically imported chunks and its stylesheets,
+	 * so the Nextcloud server can preload the imports and load the styles of an entry point without probing the filesystem.
+	 * Paths in the manifest are relative to the output directory (the app root).
+	 *
+	 * @default false
+	 */
+	assetsManifest?: boolean | AssetsManifestPluginOptions
 }
 
 /**
@@ -160,6 +172,14 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 				plugins.push(REUSELicensesPlugin(typeof options.extractLicenseInformation === 'object'
 					? options.extractLicenseInformation
 					: {}))
+			}
+
+			if (options.assetsManifest) {
+				plugins.push(AssetsManifestPlugin({
+					fileName: 'js/assets-manifest.json',
+					licenseFile: options.extractLicenseInformation !== false && env.mode !== 'development',
+					...(typeof options.assetsManifest === 'object' ? options.assetsManifest : {}),
+				}))
 			}
 
 			// defaults to true so only not adding if explicitly set to false

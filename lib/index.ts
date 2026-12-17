@@ -7,7 +7,9 @@
 export type { BaseOptions } from './baseConfig.js'
 export type { AppOptions } from './appConfig.ts'
 export type { LibraryOptions } from './libConfig.js'
+export type { AssetsManifestPluginOptions, AssetsManifestRecord } from './plugins/AssetsManifest.js'
 
 export { createBaseConfig } from './baseConfig.js'
 export { createAppConfig } from './appConfig.js'
 export { createLibConfig } from './libConfig.js'
+export { AssetsManifestPlugin } from './plugins/AssetsManifest.js'
