@@ -105,6 +105,22 @@ this can be done in the *package.json* like this:
 
 ### Notes
 
+#### Development builds and `NODE_ENV`
+For the `development` and `test` modes the configuration sets `NODE_ENV` to `development`,
+so dependencies like Vue use their development builds without setting `NODE_ENV` yourself:
+
+```json
+"scripts": {
+    "build": "vite build",
+    "dev": "vite build --mode development",
+    "watch": "vite build --mode development --watch"
+}
+```
+
+An explicitly set `NODE_ENV` is kept, unless it equals the default Vite uses for the command
+(`production` for `vite build` and `vite preview`, `development` for `vite`),
+because Vite sets that default before the configuration is loaded.
+
 #### Inlining / injecting CSS
 You can enable inlining CSS code, but please note that this is handled differently for apps and libraries.
 * Apps will inline the CSS by dynamically inject it as `script` tags
