@@ -46,7 +46,7 @@
 		"test:coverage": "vitest run --coverage.enabled --coverage.all"
 	},
 	"dependencies": {
-		"@rollup/plugin-replace": "^6.0.3",
+		"@rollup/plugin-replace": "^6.1.0",
 		"@vitejs/plugin-vue": "^6.1.1",
 		"browserslist-to-esbuild": "^2.1.1",
 		"magic-string": "^0.30.21",
