@@ -39,7 +39,13 @@ export interface AppOptions extends Omit<BaseOptions, 'inlineCSS'> {
 	assetsPrefix?: string
 
 	/**
-	 * Inject all styles inside the javascript bundle instead of emitting a .css file
+	 * Inject all styles into the JavaScript bundle instead of emitting a .css file.
+	 *
+	 * Relative URLs in injected CSS are resolved against the document's base URL,
+	 * not the location of the JavaScript module. This can prevent externally
+	 * emitted assets (e.g. images and fonts) from loading correctly.
+	 *
+	 * Prefer external stylesheets when referencing such assets.
 	 *
 	 * @default false
 	 */
