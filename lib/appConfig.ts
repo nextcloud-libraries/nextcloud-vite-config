@@ -11,7 +11,6 @@ import type { EmptyJSDirPluginOptions } from './plugins/EmptyJSDir.js'
 import type { REUSELicensesPluginOptions } from './plugins/REUSELicensesPlugin.js'
 
 import { readFileSync } from 'node:fs'
-import { relative } from 'node:path'
 import { cwd } from 'node:process'
 import { replacePlugin } from 'rolldown/plugins'
 import { mergeConfig } from 'vite'
@@ -207,20 +206,10 @@ export function createAppConfig(entries: { [entryAlias: string]: string }, optio
 			// Extended config for apps
 			const overrides: UserConfig = {
 				plugins,
-				// we need to set the base path, so module preloading works correctly
-				// currently this is hidden behind the `experimental` options.
-				experimental: {
-					renderBuiltUrl(filename, { hostType }) {
-						if (hostType === 'css') {
-							// CSS `url()` does not support any dynamic path, so we use relative path to the css files
-							return relative('../css', `../${filename}`)
-						}
-						return {
-							// already contains the "js/" prefix as it is our output file configuration
-							runtime: `window.OC.filePath('${options.appName}', '', '${filename}')`,
-						}
-					},
-				},
+				// The app's webroot is unknown at build time. Let Vite resolve asset
+				// and module preload URLs relative to the importing file, using
+				// import.meta.url for JavaScript and relative paths for external CSS.
+				base: './',
 				define: {
 					appName: JSON.stringify(options.appName),
 					appVersion: JSON.stringify(appVersion),
